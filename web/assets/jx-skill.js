@@ -734,6 +734,7 @@
       }).join('') + '</div>');
   };
   JX.skillOpen = function (id, lv, how) {
+    if (C.demo) { C.demoNo('The skill lab is'); return; }   // the web demo (jarvis.js "the web demo")
     lv = LVN[lv] ? lv : 'osce';
     if (how === 'c') { var c = id === '*' ? shuffle(SK.cases)[0] : CASE[id]; if (c) virtual(caseRun(c, lv)); return; }
     if (!ST[id]) return;
@@ -760,6 +761,7 @@
     return '<div class="jx-seg jx-lv">' + Object.keys(LVN).map(function (k) { return '<label class="jx-opt' + (k === lv ? ' on' : '') + '"><input type="radio" name="jx-elv" value="' + k + '"' + (k === lv ? ' checked' : '') + '>' + LVN[k] + '<small>' + L[k] + '</small></label>'; }).join('') + '</div>';
   }
   function menu(only) {
+    if (C.demo) { C.demoNo('The skill lab is'); return; }   // the web demo
     var lv = localStorage.getItem('jx-elv') || 'osce';
     var h = '<p class="jx-muted">The neurological and abdominal examinations from your skill lab handout, done live. <b>Virtual patient</b>: examine with your tools; the patient reacts and answers; report what you find; a short viva; out of 100. <b>With a partner</b>: examine a classmate while the supervisor ticks the checklist.</p>' + levels(lv) + JX.skillPickerHtml(only);
     var s = JX.sheet('jx-skl', 'Skill lab', h);

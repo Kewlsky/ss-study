@@ -30,6 +30,7 @@
   JX.modeBar = bar;
   C.modebar.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-jxstop]')) C.hear('stop'); });
   function enter(m) {
+    if (C.demo && !C.demoModes.test(m.id)) { C.demoNo((m.name || 'This') + ' mode is'); C.demoSilence(); return; }   // the web demo: only Lecture and Focus (jarvis.js "the web demo")
     if (mode && mode !== m) {
       if (mode.lobby && fam(m.id) === fam(mode.id)) m.back = mode;   // a station picked from the Examiner's menu: the menu waits behind it
       else if (mode.keep) { paused = mode; C.addLine('j', '', '<small class="jx-qnote">' + esc(mode.name + ' is paused. Say "resume" to go back to it.') + '</small>'); }
@@ -250,6 +251,7 @@
     if (C.pane.hidden && !C.inPage()) C.open(false);
     var f = MODESTART[id];
     if (!f) return;
+    if (C.demo && !C.demoModes.test(id)) { C.demoNo((NAMES[id] || 'This') + ' mode is'); return; }   // the web demo
     endMode(); newChat(fam(id)); C.homeChips();
     if (id === 'tutor' || id === 'recall' || id === 'lecture') {
       var here = C.lectureHere();

@@ -213,7 +213,8 @@
     if (window.UXLabs && UXLabs.cleanup) UXLabs.cleanup();   // a lab's animation (the hearing wave) stops
     if (window.Jarvis && Jarvis.leaving) Jarvis.leaving();   // the Jarvis tab's chat goes back to being the floating panel
     var e = top();
-    if (e.t === 'home') renderHome();
+    if (DEMO && !demoOk(e)) demoLock();   // the web demo: only ZENO and the lectures open
+    else if (e.t === 'home') renderHome();
     else if (e.t === 'subject') renderSubject(e.sid);
     else if (e.t === 'exam') renderExam();
     else if (e.t === 'wtest') renderTest();
@@ -247,6 +248,80 @@
     window.scrollTo(0, y);
     var el = show && view.querySelector(show);   // and bring what just appeared into view, only if it is below the screen
     if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
+
+  /* ---------- the web demo: only the copy behind the slides' QR (kewlsky.github.io/ss-study/web/), which make_update's
+     fill_web flags with window.HUB_DEMO. ZENO and the lectures open; every other place says it is in the full app. After
+     15 minutes in total on that browser (counted only while the page is in view, kept across visits) a screen sends
+     people to the full app on Telegram. The phone app, the website and the local copies never set the flag. ---------- */
+  var DEMO = !!window.HUB_DEMO, DEMO_APP = (window.MODULE && MOD.app) || 'Level X', DEMO_MS = 15 * 60000, DEMO_URL = 'https://t.me/X_studylevel/1', DEMO_KEY = 'lx-web-demo';
+  var DEMO_TAB = { exam: 'Mock exams', qbank: 'The question bank', ospe: 'The OSPE section', written: 'Written questions' };
+  var DEMO_NAME = { profile: 'Your profile', shop: 'The shop', sbundle: 'The shop', chex: 'The shop', rbreak: 'The shop', updates: 'The release center',
+    remind: 'Exam reminders', labs: 'The labs', medical: 'The medical studio', specimen: 'The specimen studio', creator: 'This page' };
+  var DEMO_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.6" r="1.3"/></svg>';
+  var demoUsed = 0, demoLast = 0, demoOver = false, demoPill = null;
+  function demoOk(e) { return !WRITTEN && !ONLY_EXAM && (tab === 'study' || tab === 'jarvis') && /^(home|subject|lecture|jarvis)$/.test(e.t); }
+  function demoMins() { return Math.max(1, Math.ceil((DEMO_MS - demoUsed) / 60000)); }
+  function demoLock() {
+    var what = WRITTEN ? 'Written questions' : ONLY_EXAM ? 'Mock exams' : DEMO_TAB[tab] || DEMO_NAME[top().t] || 'This part';
+    setBar(what);
+    view.innerHTML = '<div class="demo-lock"><div class="dl-ic">' + DEMO_LOCK + '</div><h2>' + esc(what) + (/s$/.test(what) ? ' are' : ' is') + ' in the full app</h2>' +
+      '<p>This web version is a free demo with ZENO and the lectures. Download ' + esc(DEMO_APP) + ' for everything: mock exams, the Q bank, OSPE, rewards and more, and it works offline.</p>' +
+      '<div class="demo-acts"><a class="btn demo-go" href="' + DEMO_URL + '" target="_blank" rel="noopener">Download the full app</a>' +
+      (WRITTEN || ONLY_EXAM ? '<a class="btn ghost" href="index.html">Back to the lectures</a>' : '<button type="button" class="btn ghost" data-demo-back>Back to the lectures</button>') + '</div>' +
+      '<small>' + demoMins() + ' min of your demo left</small></div>';
+  }
+  function demoSheet(over) {   // over: the time is up (stays, nothing behind it works); otherwise the demo pill's "how long is left" sheet
+    var old = $('demo-end');
+    if (old) { if (!over || /\bover\b/.test(old.className)) return; old.parentNode.removeChild(old); }
+    if (over) {
+      demoOver = true;
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll('.app, #bnav, #focusbar, #lightbox'), function (x) { x.setAttribute('inert', ''); x.setAttribute('aria-hidden', 'true'); });
+      if (demoPill) demoPill.hidden = true;
+    }
+    var d = document.createElement('div');
+    d.id = 'demo-end'; d.className = 'demo-end' + (over ? ' over' : '');
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'demo-h');
+    d.innerHTML = '<div class="de-card"><img class="de-logo" src="icon.png" alt="">' +
+      '<h2 id="demo-h">' + (over ? 'Your free demo is over' : 'You’re using the web demo') + '</h2>' +
+      '<p>' + (over ? 'Thanks for trying ' + esc(DEMO_APP) + '! Want the full version? Download it now from Telegram: every lecture, ZENO, mock exams, the Q bank and OSPE, and it works offline.'
+        : demoMins() + ' min' + (window.JXCORE && JXCORE.demoLeft ? ' and ' + JXCORE.demoLeft() + ' of ' + JXCORE.demoMsgs + ' ZENO messages' : '') + ' left. Here you can try ZENO and the lectures; the full app has everything, with no limits, offline.') + '</p>' +
+      '<a class="btn demo-go" href="' + DEMO_URL + '" target="_blank" rel="noopener">Download the full app</a>' +
+      '<small class="de-url">t.me/X_studylevel/1</small>' +
+      (over ? '' : '<button type="button" class="btn ghost" data-demo-close>Keep trying the demo</button>') + '</div>';
+    document.body.appendChild(d);
+    var go = d.querySelector('.demo-go'); if (go) try { go.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function demoTick() {
+    var now = Date.now(), dt = now - demoLast; demoLast = now;
+    if (demoOver) return;
+    try { demoUsed = Math.max(demoUsed, +(JSON.parse(localStorage.getItem(DEMO_KEY) || '{}').used) || 0); } catch (e) {}   // another tab's time counts too
+    if (!document.hidden) demoUsed += Math.min(Math.max(dt, 0), 15000);
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify({ used: demoUsed })); } catch (e) {}
+    if (demoPill) demoPill.innerHTML = 'Demo · <span>' + demoMins() + ' min</span>';
+    if (demoUsed >= DEMO_MS) demoSheet(true);
+  }
+  if (DEMO) {
+    document.documentElement.classList.add('is-demo');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab="exam"], [data-tab="qbank"], [data-tab="ospe"], [data-tab="written"], [data-nav], #bar-coins, #bar-av'),
+      function (b) { b.classList.add('demo-off'); });
+    if ($('bar-me')) {
+      demoPill = document.createElement('button'); demoPill.type = 'button'; demoPill.id = 'demo-pill'; demoPill.className = 'pill demo-pill';
+      demoPill.setAttribute('aria-label', 'Web demo: time left and the full app');
+      $('bar-me').insertBefore(demoPill, $('bar-me').firstChild);
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('#demo-pill, [data-demo-close], [data-demo-back]');
+      if (!t) return;
+      if (t.id === 'demo-pill') demoSheet(false);
+      else if (t.hasAttribute('data-demo-close')) { var d = $('demo-end'); if (d && !demoOver) d.parentNode.removeChild(d); }
+      else if (stack.length > 1) back();
+      else switchTab('study');
+    });
+    document.addEventListener('keydown', function (ev) { var d = $('demo-end'); if (ev.key === 'Escape' && d && !demoOver) d.parentNode.removeChild(d); });
+    document.addEventListener('visibilitychange', function () { demoLast = Date.now(); });   // time away from the page is not counted
+    demoLast = Date.now(); demoTick(); setInterval(demoTick, 5000);
   }
 
   /* ---------- rewards (assets/rewards.js): XP, levels, coins, medals, badges, the profile and a cosmetic shop.
@@ -3101,7 +3176,7 @@
     return UPD[0].notes.filter(function (n) { return store.seenNotes.indexOf(noteHash(n)) < 0; });
   }
   function whatsNew() {   // after an update, its notes show once; the Updates page keeps them all
-    if (!APPV) return;
+    if (!APPV || DEMO) return;   // the web demo's visitors never had an older version: no release notes eating their minutes
     if (store.seenVer === APPV) {   // the same version, with notes added since you last looked: just those
       var fresh = newNotes();
       if (!fresh.length) return;
@@ -3133,7 +3208,7 @@
   var MSG_URL = SITE + 'messages.json';
   var NATIVE_MSGS = !!(window.SSApp && window.SSApp.nativeMessages);   // the app (v2.4+) shows them as phone notifications itself
   function checkMessages() {
-    if (ONLY_EXAM || WRITTEN || !window.fetch || NATIVE_MSGS) return;
+    if (ONLY_EXAM || WRITTEN || !window.fetch || NATIVE_MSGS || DEMO) return;   // the web demo: no backlog of messages meant for the app's users
     fetch(MSG_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
       var seen = store.msgSeen || (store.msgSeen = []), fresh = [];
       (list || []).forEach(function (m) {
@@ -6183,9 +6258,13 @@
       ['written', 'Written', wt && !wt.done && wt.qs.length ? 'Test in progress · ' + wtShown(wt) + ' of ' + wt.qs.length + ' done' : WT.length + ' questions · learn them, then Test me'],
       ['jarvis', 'ZENO', 'Your assistant · ask anything, or get quizzed']];
     opts = opts.filter(function (o) { return (o[0] !== 'written' || WT.length) && (o[0] !== 'ospe' || OCAT.length); });   // tabs with no content yet stay hidden
+    if (DEMO) {   // the web demo: ZENO and the lectures first, the rest says it is in the full app
+      var open = function (o) { return o[0] === 'study' || o[0] === 'jarvis'; };
+      opts = opts.filter(open).concat(opts.filter(function (o) { return !open(o); }).map(function (o) { return [o[0], o[1], 'In the full app · ' + o[2], 1]; }));
+    }
     startIds = opts.map(function (o) { return o[0]; });
     return '<div class="starts">' + (profName() ? '<p class="hi">Welcome, ' + esc(profName()) + '</p>' : '') + '<p>Where do you want to start?</p>' + opts.map(function (o, k) {
-      return '<button type="button" data-start="' + o[0] + '" style="--k:' + k + '"><span class="n">' + (k + 1) + '</span><span class="t"><b>' + o[1] + '</b><span>' + esc(o[2]) + '</span></span><span class="go">›</span></button>';
+      return '<button type="button" data-start="' + o[0] + '"' + (o[3] ? ' class="demo-off"' : '') + ' style="--k:' + k + '"><span class="n">' + (k + 1) + '</span><span class="t"><b>' + o[1] + '</b><span>' + esc(o[2]) + '</span></span><span class="go">›</span></button>';
     }).join('') + '</div>';
   }
   function splash(pv) {   // pv: an opening animation played from the shop

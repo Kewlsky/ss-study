@@ -282,6 +282,7 @@
     setChips([]);
   }
   function addLine(who, text, html) {
+    if (demoMute && who !== 'u') return document.createElement('p');   // the web demo: a blocked mode's lines go nowhere
     if (who === 'j') { clearThinking(); if (whyNext) { html = '<small class="jx-why">' + esc(whyNext) + '</small>' + (html || esc(text)); whyNext = ''; } }
     if (who === 'u') { clearThinking(); whyNext = ''; }
     var p = el('p', 'jv-' + who, html || esc(text));
@@ -292,6 +293,8 @@
     return p;
   }
   function setChips(list) {
+    if (demoMute) return;
+    if (DEMO) list = (list || []).filter(function (c) { return !DEMO_ASK.test(norm(c)); });   // the web demo: no chips for what it can't do
     chips.innerHTML = '';
     chips.scrollLeft = 0;
     (list || []).forEach(function (c) { var b = el('button', 'jv-chip', esc(c)); b.type = 'button'; b.onclick = function () { hear(c); }; chips.appendChild(b); });
@@ -337,6 +340,7 @@
   })();
   function homeChips() {
     if (JXon('modeChips')) { var mc = JX.modeChips(); if (mc) { setChips(mc); return; } }
+    if (DEMO) { setChips(demoChips()); return; }
     var l = lectureHere();
     setChips(l ? ['Read this card out loud', 'Teach me this lecture', 'Quiz me on this lecture', 'Lecture mode'] : ['What should I study?', 'Teach me Giardia', 'Recall my weak topics', 'Start a clinical case', 'Focus for 25 minutes']);
   }
@@ -349,7 +353,7 @@
     if (JXon('know')) JX.know(function () {});   // the lecture knowledge loads in the background
     if (!log.children.length) {
       var nm = myName();
-      addLine('j', (nm ? 'Hello, ' + nm + '. ' : 'Hello. ') + 'Ask me anything about your lectures, or say "teach me Giardia", "quiz me" or "what should I study".');
+      addLine('j', (nm ? 'Hello, ' + nm + '. ' : 'Hello. ') + (DEMO ? 'Ask me anything about your lectures, or say "teach me the stomach" or "what should I study".' : 'Ask me anything about your lectures, or say "teach me Giardia", "quiz me" or "what should I study".'));
     }
     homeChips();
     if (JXon('opened')) JX.opened();
@@ -434,7 +438,7 @@
     pane.hidden = false;
     host.appendChild(pane);
     document.body.classList.add('jv-tab'); showDot();
-    if (!log.children.length) addLine('j', (nm ? 'Hello, ' + nm + '. ' : 'Hello. ') + 'What are we studying today? Ask me anything, or tap my orb up here for the modes.');
+    if (!log.children.length) addLine('j', (nm ? 'Hello, ' + nm + '. ' : 'Hello. ') + (DEMO ? 'What are we studying today? Ask me anything about your lectures.' : 'What are we studying today? Ask me anything, or tap my orb up here for the modes.'));
     homeChips();
     if (JXon('know')) JX.know(function () {});
     if (JXon('opened')) JX.opened();
@@ -447,7 +451,7 @@
     if (!view) { if (menuBox.hidden) return false; menuBox.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); return true; }
     var md = JXon('mode') && JX.mode();
     menuBox.innerHTML = view === 'modes'
-      ? menuRow('data-jvmenu="main"', '‹', 'Modes', 'Back to the menu', ' jv-mback') + MODES.map(function (x) { var on = md && md.id === x[0]; return menuRow('data-jxmode="' + x[0] + '"' + (on ? ' aria-current="true"' : ''), '', x[1], on ? 'On now' : x[2], ' m-' + x[0] + (on ? ' on' : '')); }).join('')
+      ? menuRow('data-jvmenu="main"', '‹', 'Modes', 'Back to the menu', ' jv-mback') + MODES.map(function (x) { var on = md && md.id === x[0], off = DEMO && !DEMO_MODES.test(x[0]); return menuRow('data-jxmode="' + x[0] + '"' + (on ? ' aria-current="true"' : ''), '', x[1], on ? 'On now' : off ? 'In the full app' : x[2], ' m-' + x[0] + (on ? ' on' : '') + (off ? ' demo-off' : '')); }).join('')
       : menuRow('data-jvmenu="modes"', '◎', 'Modes', md ? md.name + ' is on' : 'Tutor, Recall, Examiner and more', ' jv-more') +
         menuRow('data-jxchats="1"', CHATS_I, 'Chats', 'Your old chats') + menuRow('data-jxnewchat="1"', '+', 'New chat', 'Start fresh') +
         menuRow('data-jxdash="1"', '▦', 'Dashboard', 'How you\'re doing') + menuRow('data-jxsets="1"', '⚙', 'Settings', 'Personality, voice, language');
@@ -607,9 +611,52 @@
     return cleanCard((h ? h.textContent + '. ' : '') + x.textContent);
   }
 
+  /* ---------- the web demo (window.HUB_DEMO: only the QR web copy, see app.js "the web demo"). I explain the lectures and
+     answer questions there, but nothing that questions you: no quizzes, no exams, and of the modes only Lecture and Focus
+     (the owner, 2026-12-23: "someone can say to it make me an exam or quiz me"). "Teach me X" becomes "explain X". Four
+     gates: typed requests (think), startQuiz / startQuizPool, the modes' buttons (jx-modes.js JX.startMode) and, under
+     them all, entering a mode (jx-modes.js enter), which also silences the rest of that step (demoSilence). ---------- */
+  var DEMO = !!window.HUB_DEMO, DEMO_URL = 'https://t.me/X_studylevel/1', DEMO_MODES = /^(lecture|focus)$/, demoMute = 0;
+  var DEMO_ASK = new RegExp([
+    '\\b(quiz|quizz|quizzes|mcqs?|flash ?cards?)\\b',
+    '\\b(test|examine|exam|grill|drill|assess) (me|us)\\b|\\btest my (knowledge|memory|understanding)\\b|\\bask me\\b.*\\b(questions?|mcqs?)\\b',
+    '\\b(make|give|create|generate|prepare|set|build|write|send|start|begin|run|try|open|want|wanna|lets do|let us do|can we do)\\b(?: (?:me|us|an?|the|my|some|another|more|few|\\d+|mock|practice|sample|short|quick|full|real|mini|ebe|ospe|final|osce))* ' +
+      '(exams?|questions?|mcqs?|mock|(?:mock|practice|sample|short|quick|full|mini|final) tests?)\\b(?! (?:traps?|tips?|points?|facts?|hooks?|yield|dates?|days?|time|schedule)\\b)',
+    '\\bmock (exams?|tests?)\\b',
+    '\\b(recall|examiner|osce|skill ?lab|socratic|feynman|first principles?|boss (?:mode|battle|fight|level)|emergency mode|clinical (?:cases?|mode|scenarios?)|(?:a|another|new|random) (?:case|patient)|case (?:study|studies|scenarios?)|tutor)\\b'
+  ].join('|'));
+  function demoChips() { return lectureHere() ? ['Read this card out loud', 'Teach me this lecture', 'Lecture mode'] : ['What should I study?', 'Teach me the stomach', 'What is H. pylori?', 'Focus for 25 minutes']; }
+  var DEMO_LINK = ' <a class="jv-link jv-demo" href="' + DEMO_URL + '" target="_blank" rel="noopener">Download the full app</a>';
+  function demoNo(what) {   // the reply when the demo can't do it: what it is, what I can do here, and the full app
+    demoMute = 0;
+    reply((what || 'Quizzes and exams are') + ' in the full app. In this web demo I explain your lectures and answer your questions. To be quizzed and examined, get the full app.', null, DEMO_LINK);
+    setChips(demoChips());
+    return true;
+  }
+  function demoSilence() { demoMute = 1; setTimeout(function () { demoMute = 0; }, 0); }   // what a blocked mode says next, in the same step, is not shown
+  /* and 10 messages to me in all (the owner: "add msgs aswell like 10 msgs"), kept on that browser like the demo's minutes.
+     Every message counts: typed, spoken, or a chip or button that says something for you. The box shows how many are left. */
+  var DEMO_MSGS = 10, DEMO_MKEY = 'lx-web-demo-msgs';
+  function demoLeft() { var n = 0; try { n = +localStorage.getItem(DEMO_MKEY) || 0; } catch (e) {} return Math.max(0, DEMO_MSGS - n); }
+  function demoPlace() { var l = demoLeft(); input.placeholder = l ? 'Ask me · ' + l + (l === 1 ? ' free message' : ' free messages') + ' left' : 'Your ' + DEMO_MSGS + ' free messages are used'; }
+  function demoSpend(text) {   // one of the demo's messages; true when they are all used (and the reply is given instead)
+    var l = demoLeft();
+    if (!l) {
+      addLine('u', text); demoMute = 0;
+      reply('That was all ' + DEMO_MSGS + ' of your free messages in the web demo. To keep talking to me, with no limit, get the full app.', null, DEMO_LINK);
+      setChips([]); demoPlace();
+      return true;
+    }
+    try { localStorage.setItem(DEMO_MKEY, String(DEMO_MSGS - l + 1)); } catch (e) {}
+    demoPlace();
+    return false;
+  }
+  if (DEMO) demoPlace();
+
   /* ---------- the quiz ---------- */
   var quiz = null, lastHit = null, history = [], quizN = 0;   // quizN: "10 questions on giardia" (jx-short.js)
   function startQuiz(phrase) {
+    if (DEMO) { demoNo('Quizzes are'); return; }
     needExam(function (ok) {
       if (!ok) { reply('I couldn\'t open the question bank. Try again in a moment.'); return; }
       var lec = phrase ? findLecture(phrase) : null, sub = !lec && phrase ? findSubject(phrase) : null, here = lectureHere();
@@ -626,6 +673,7 @@
     });
   }
   function startQuizPool(pool, what, n) {   // pool: [{q, sid, qi}]; five questions (or n) from it
+    if (DEMO) { demoNo('Quizzes are'); return; }
     if (!pool.length) { reply('There are no questions for ' + what + ' yet.'); return; }
     quiz = { qs: shuffle(pool.slice()).slice(0, n || quizN || 5).map(function (x) { var y = {}, k; for (k in x) if (Object.prototype.hasOwnProperty.call(x, k)) y[k] = x[k]; y.q = mixQ(x.q); return y; }), k: 0, right: 0, what: what };
     reply((quiz.qs.length === 1 ? 'One question' : quiz.qs.length + ' questions') + ' on ' + what + '. Answer with the letter, or say skip.', askQ);
@@ -687,6 +735,7 @@
 
   /* ---------- the brain ---------- */
   function reply(text, then, extraHtml, kind) {
+    if (demoMute) return;
     if (JXon('vet')) text = JX.vet(text);
     if (JXon('arLine')) { var al = JX.arLine(text); if (al) { extraHtml = extraHtml || ''; text = al; } }   // jx-arabic.js: my short lines, when you talk to me in Arabic
        // jx-sense.js: "Opening X." only when X opened
@@ -695,6 +744,7 @@
     say(text, function () { if (then) then(); else if (voiceMode && quiz) listenIfVoice(); after(); }, kind);
   }
   function replyHtml(html, speakText, then, kind) {   // a reply with its own markup (a table, a list): shown as is, spoken as plain words
+    if (demoMute) return;
     addLine('j', '', html)._say = speakText;
     remember('assistant', speakText);
     say(speakText, function () { if (then) then(); after(); }, kind);
@@ -713,6 +763,7 @@
   }
   function hear(text) {   // something you said or typed
     stopListen();
+    if (DEMO && String(text || '').trim() && demoSpend(String(text).trim())) return;   // the web demo: 10 messages
     var said0 = text; if (JXon('dropHello')) text = JX.dropHello(text);   // jx-chat.js: "صباح الخير، اشرحلي المعدة"
     var ar = JXon('fromArabic') ? JX.fromArabic(text) : null;   // jx-arabic.js: Arabic (or Arabic in English letters) → the same request in English
     if (ar) text = ar;
@@ -745,6 +796,11 @@
   var REOPEN = /^(?:(?:(?:re)?open|show(?: me)?)(?: (?:it|that|this|the)(?: (?:one|card|lecture|page))?)?|bring (?:it|that|this)(?: one)?)(?: up| back(?: up)?)?(?: again)?$|^(?:take me|go)(?: back)? there(?: again)?$/;
   function think(t, raw) {
     if (!t) { if (JXon('onlyFaces') && JX.saidNow && JX.onlyFaces(JX.saidNow.said)) return; reply('Yes?'); return; }
+    if (DEMO && !quiz) {   // the web demo: "teach me X" is explained, quizzes and exams are in the full app
+      var tm = t.match(/^(?:please |can you |could you )?(?:teach|tutor) (?:me|us)(?: about| on)?\s+(.+)$/);
+      if (tm) { t = 'explain ' + tm[1]; raw = t; if (JX.saidNow) JX.saidNow.t = t; }
+      if (DEMO_ASK.test(t)) { demoNo(); return; }
+    }
     if (quiz && JXon('interrupt')) { try { if (JX.interrupt(t, raw)) return; } catch (e) { if (window.console) console.error(e); } }   // a question mid-quiz (jx-sense.js)
     if (!quiz && JXon('think')) { try { if (JX.think(t, raw)) return; } catch (e) { if (window.console) console.error(e); flash('error', 1800); } }
     think0(t, raw);
@@ -1068,6 +1124,7 @@
     pane: pane, log: log, btn: btn, modebar: modebar, addLine: addLine, setChips: setChips, homeChips: homeChips, setState: setState, flash: flash, state: function () { return curState; },
     reply: reply, replyHtml: replyHtml, say: say, shut: shut, listen: listen, stopListen: stopListen, listenIfVoice: listenIfVoice, voiceOn: speakerOn, speakerOn: speakerOn, setSpeaker: setSpeaker, speakable: speakable, isVoice: function () { return voiceMode; },
     hear: hear, nameIn: nameIn, aiOn: aiOn, think0: think0, open: open, close: close, answerQ: answerQ, searchCards: searchCards, lastHit: function () { return lastHit; }, inPage: inPage, lectureHere: lectureHere, cardHere: cardHere, cardText: cardText,
+    demo: DEMO, demoModes: DEMO_MODES, demoNo: demoNo, demoSilence: demoSilence, demoLeft: demoLeft, demoMsgs: DEMO_MSGS,
     startQuiz: startQuiz, startQuizPool: startQuizPool, quizOn: function () { return !!quiz; }, askQ: function () { if (quiz) askQ(); },
     quizNow: function () { return quiz && quiz.qs[quiz.k] ? { k: quiz.k, n: quiz.qs.length, q: quiz.qs[quiz.k].q, key: quiz.qs[quiz.k].sid + ':' + quiz.qs[quiz.k].qi } : null; }, parseAnswer: parseAnswer, setLastHit: function (h) { lastHit = h; },
     clearQueue: function () { queue = []; }, forget: function () { history.length = 0; }, after: after, REOPEN: REOPEN, aiPossible: aiPossible, aiSettings: aiSettings, refreshLook: refreshLook, orbHtml: orbHtml, placeBtn: placeBtn, MODES: MODES
