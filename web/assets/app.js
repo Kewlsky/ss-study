@@ -6256,7 +6256,7 @@
       ['qbank', 'Question bank', 'Every subject, level by level · check each answer'],
       ['ospe', 'OSPE', MOD.ospe || 'Pictures and prelabs'],
       ['written', 'Written', wt && !wt.done && wt.qs.length ? 'Test in progress · ' + wtShown(wt) + ' of ' + wt.qs.length + ' done' : WT.length + ' questions · learn them, then Test me'],
-      ['jarvis', 'ZENO', 'Your assistant · ask anything, or get quizzed']];
+      ['jarvis', 'ZENO', DEMO ? 'Ask anything about your lectures' : 'Your assistant · ask anything, or get quizzed']];
     opts = opts.filter(function (o) { return (o[0] !== 'written' || WT.length) && (o[0] !== 'ospe' || OCAT.length); });   // tabs with no content yet stay hidden
     if (DEMO) {   // the web demo: ZENO and the lectures first, the rest says it is in the full app
       var open = function (o) { return o[0] === 'study' || o[0] === 'jarvis'; };
