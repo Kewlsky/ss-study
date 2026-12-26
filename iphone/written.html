@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Level X</title>
+<meta name="description" content="Level X for iPhone: lecture cards with diagrams, mock EBE and OSPE exams, a question bank and ZENO. Add it to your Home Screen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Level X">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#110151">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/omega.css">
+<link rel="stylesheet" href="assets/ox.css">
+<link rel="stylesheet" href="assets/omega-plus.css">
+<link rel="stylesheet" href="assets/labs-plus.css">
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+  <div class="side-logo"><span class="arc-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3"/><path d="M12 9.5v5"/><path d="M4 17.4C4 16.1 5.1 15 6.4 15h11.2c1.3 0 2.4 1.1 2.4 2.4V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><circle class="arc-btn" cx="16.4" cy="17.8" r="1"/></svg></span><span class="brand">Level <span>X</span></span> <span class="spark" aria-hidden="true">✦</span><small class="arc-name">SENTIENCE</small></div>
+  <nav class="snav" aria-label="Sections">
+    <span class="snav-h" aria-hidden="true">Study</span>
+    <button type="button" data-tab="study"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></b><span>Subjects</span></button>
+    <button type="button" data-tab="jarvis"><b aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.2"/></svg></b><span>ZENO</span></button>
+    <button type="button" data-tab="ospe"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.4"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5-8.5 8"/></svg></b><span>OSPE</span></button>
+    <button type="button" data-nav="labs"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v7L4 20h16l-6-10V3M7 15h10"/></svg></b><span>Labs</span></button>
+    <span class="snav-h" aria-hidden="true">Question lab</span>
+    <button type="button" data-tab="exam"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.2"/><path d="M9 4V2.8h6V4"/><path d="m9 12.5 2.2 2.2L15.5 10"/></svg></b><span>Test me</span><i class="tabdot" title="Exam in progress" hidden></i></button>
+    <button type="button" data-tab="qbank"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg></b><span>Q bank</span></button>
+    <!-- the two studios are hidden until the next module: remove "hidden" from these three lines to bring them back -->
+    <span class="snav-h" aria-hidden="true" hidden>Experimental</span>
+    <button type="button" data-nav="medical" hidden><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></svg></b><span>Medical studio</span></button>
+    <button type="button" data-nav="specimen" hidden><b aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></b><span>Specimen studio</span></button>
+    <span class="snav-h" aria-hidden="true">You</span>
+    <button type="button" data-nav="shop"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></b><span>Shop</span></button>
+    <button type="button" data-nav="profile"><b aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Profile</span></button>
+    <button type="button" data-nav="updates"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span>Release center</span></button>
+  </nav>
+  <div class="side-box" id="side-box"></div>
+</aside>
+<div class="mainc">
+<header class="bar">
+  <div class="wrap bar-in">
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="side"><i></i><i></i><i></i></button>
+    <button class="back" id="back" type="button" aria-label="Back" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="bar-title" id="bar-title"><span class="brand">Level <span>X</span></span></div>
+    <div class="bar-tools" id="bar-tools" hidden>
+      <button class="btn" id="btn-focus" type="button">Focus</button>
+      <button class="btn ghost" id="btn-resume" type="button">Resume</button>
+    </div>
+    <div class="bar-me" id="bar-me">
+      <button class="pill apex-command" id="apex-command" type="button" aria-label="Quick navigation (Ctrl+K)">⌘ <span>Navigate</span></button>
+      <button class="pill omega-settings" id="omega-settings" type="button" aria-label="Appearance settings">⚙</button>
+      <button class="pill" id="btn-mode" type="button" aria-label="Switch to dark mode">☾</button>
+      <button class="pill coin" id="bar-coins" type="button" data-shop="1" hidden></button>
+      <button class="bar-av" id="bar-av" type="button" data-profile="1" aria-label="Your profile" hidden></button>
+    </div>
+  </div>
+  <div class="track" id="track" hidden><i id="track-fill"></i></div>
+</header>
+
+<main class="wrap" id="view" aria-live="polite"></main>
+</div>
+</div>
+
+<nav class="bnav" id="bnav" aria-label="Sections">
+  <button type="button" data-tab="study"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg></b><span>Learn</span></button>
+  <button type="button" data-tab="exam"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.2"/><path d="M9 4V2.8h6V4"/><path d="m9 12.5 2.2 2.2L15.5 10"/></svg></b><span>Test me</span><i class="tabdot" title="Exam in progress" hidden></i></button>
+  <button type="button" data-tab="jarvis"><b aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.2"/></svg></b><span>ZENO</span></button>
+  <button type="button" data-tab="qbank"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg></b><span>Q bank</span></button>
+  <button type="button" data-tab="ospe"><b aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.4"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5-8.5 8"/></svg></b><span>OSPE</span></button>
+  <button type="button" data-nav="labs"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v7L4 20h16l-6-10V3M7 15h10"/></svg></b><span>Labs</span></button>
+  <button type="button" data-nav="shop"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></b><span>Shop</span></button>
+</nav>
+
+<div class="focusbar" id="focusbar" hidden>
+  <div class="wrap">
+    <div class="acts">
+      <button class="btn ghost" type="button" id="f-prev">← Back</button>
+      <button class="btn" type="button" id="f-next">Got it, next →</button>
+      <button class="btn ghost" type="button" id="f-exit">Exit</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Zoomed diagram" hidden>
+  <div class="lb-stage"><div id="lb-body"></div></div>
+  <span class="lb-hint" id="lb-hint">Pinch, double-tap or scroll to zoom</span>
+  <button class="close" type="button" id="lb-close">Close</button>
+  <div class="lb-tools"><button type="button" id="lb-out" aria-label="Zoom out">−</button><span class="pct" id="lb-pct">100%</span><button type="button" id="lb-in" aria-label="Zoom in">+</button><button type="button" id="lb-fit">Fit</button></div>
+</div>
+
+<script>if (!/; wv\)/.test(navigator.userAgent)) window.HUB_WEB = 1;   // a normal browser (not the Android app's WebView): browser back steps inside the app</script>
+<script>window.HUB_WRITTEN = 1;</script>
+<script src="assets/written.js"></script>
+<script src="assets/rewards.js"></script>
+<script src="assets/sync.js"></script>
+<script src="assets/senselabs.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/specimen.js"></script>
+<script src="assets/ox.js"></script>
+<script src="assets/jx-looks.js"></script>
+<script src="assets/jx-store.js"></script>
+<script>window.HUB_WEB = 1; window.HUB_PWA = 1;</script>
+<script src="assets/app.js"></script>
+<script src="assets/jarvis.js"></script>
+<script src="assets/jx-brain.js"></script>
+<script src="assets/jx-mind.js"></script>
+<script src="assets/jx-modes.js"></script>
+<script src="assets/jx-spot.js"></script>
+<script src="assets/jx-clinic.js"></script>
+<script src="assets/jx-skill-data.js"></script>
+<script src="assets/jx-skill-scene.js"></script>
+<script src="assets/jx-skill-abd.js"></script>
+<script src="assets/jx-skill.js"></script>
+<script src="assets/jx-graph.js"></script>
+<script src="assets/jx-find.js"></script>
+<script src="assets/jx-learn.js"></script>
+<script src="assets/jx-teach.js"></script>
+<script src="assets/jx-mission.js"></script>
+<script src="assets/jx-exam2.js"></script>
+<script src="assets/jx-sense.js"></script>
+<script src="assets/jx-intent.js"></script>
+<script src="assets/jx-self.js"></script>
+<script src="assets/jx-short.js"></script>
+<script src="assets/jx-arabic.js"></script>
+<script src="assets/jx-chat.js"></script>
+<script src="assets/apex.js"></script>
+<script src="assets/omega.js"></script>
+<script src="assets/drawer.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/* Omega in SS Study: what makes Omega's layer (omega.css, ox.css) fit this app. Loaded last.
+   - Omega's navy palette also when the phone or computer is in dark mode (Omega only set it for the moon button)
+   - the app's own fonts (Bricolage Grotesque for headings, Source Sans 3 for reading) instead of the system font
+   - subjects stay two to a row on phones (short cards), the sidebar keeps one marker for the open section
+   - the shop's sticky category bar sits under Omega's taller top bar */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([class*="theme-"]) { --bg: #0b0e18; --surface: #151a28; --surface-2: #22283b; --line: #2d354a; --ink: #f5f3ff; --ink-soft: #a5aec3;
+    --hema: #b9a5ff; --eosin: #79e1ce; --on-hema: #171127; --hook-bg: #28233d; --shadow: none; }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]):not([class*="theme-"]) { --bg: #f2f3f9; --surface: #fff; --surface-2: #eaeaf5; --line: #dce0ed; --ink: #24263a; --ink-soft: #60687c;
+    --hema: #654ab4; --eosin: #087d75; --on-hema: #fff; --shadow: none; }
+}
+body { font-family: var(--font-body); }
+h1, h2, h3, .bar-title, .tile .t b, .tool b, .ux-stat strong, .ux-quick b, .apex-ring strong, .ux-labhead h2, .ox-panel h2 { font-family: var(--font-display); }
+.ux-welcome h1, .apex-dashboard .hero h2 { font-weight: 750; }
+@media (max-width: 899px) { body { font-size: 16px; } }
+
+/* the sidebar: Omega's tinted row and dot mark the open section (not also the accent bar) */
+/* (the sidebar is SS Study's own again: see the end of this file) */
+
+/* the nearest exam as Omega's status pill, tappable (it opens Exams & reminders) */
+button.ux-status { font: inherit; font-size: 11px; font-weight: 750; letter-spacing: .04em; background: none; cursor: pointer; }
+button.ux-status:hover { border-color: var(--eosin); }
+
+/* the hero keeps the lecture's progress bar */
+.apex-dashboard .hero .hmeter { margin: 2px 0 6px; }
+.apex-dashboard .hero .tag { color: #d9d0ff; }
+
+/* subjects: two to a row on phones, as short cards */
+@media (max-width: 559px) {
+  .home .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  :root:not([class*="tiles-"]) .home .grid2 .tile { min-height: 0; padding: 14px; }
+}
+
+/* the recall queue beside the rewards card */
+.apex-lower { grid-template-columns: minmax(0, 1fr); }   /* just the rewards card now (the recall queue is gone) */
+.focusbar .acts { margin-left: auto; }   /* no counter on the left any more */
+.apex-shortcuts .ux-quick small { line-height: 1.35; }
+@media (min-width: 900px) { .apex-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* the shop's category bar sticks under Omega's taller top bar on computers */
+@media (min-width: 900px) { #view .shop .gsrail-wrap { top: calc(69px + env(safe-area-inset-top, 0px)); } }
+
+/* Omega's labs and studios in light mode: their scopes stay dark (they are drawn for a dark screen) */
+.ux-scope, .ox-viewport, .apex-viewport { color-scheme: dark; }
+
+/* the sidebar: SS Study's own again (asked for back), with Omega's pages in it. The pink "Study" and ✦, the accent bar
+   (lavender to pink) on the open section, the old spacing, and a small arcade joystick with ARCADE under the name. */
+:root { --sb-pink: #d44986; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sb-pink: #ff8ec3; } }
+:root[data-theme="dark"] { --sb-pink: #ff8ec3; }
+@media (min-width: 900px) {
+  .app { grid-template-columns: 236px minmax(0, 1fr); }
+  .side { padding: 24px 14px; gap: 6px; }
+}
+.side-logo { display: grid; grid-template-columns: 34px auto auto; justify-content: start; align-items: center; column-gap: 9px; row-gap: 1px;
+  padding: 6px 12px 20px; font-weight: 750; font-size: 1.45rem; letter-spacing: -.04em; }
+.side-logo .arc-mark { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #2a1800;
+  background: linear-gradient(145deg, #ffe07a, #ffb020 50%, #ff6fa8); box-shadow: 0 6px 14px -6px rgba(255, 111, 168, .7), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.side-logo .arc-mark svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.side-logo .arc-mark .arc-btn { fill: currentColor; stroke: none; }
+.side-logo .brand { font-family: var(--font-display); font-size: inherit; line-height: 1.1; }
+.side-logo .brand span, .side-logo .spark { color: var(--sb-pink); }
+.side-logo .spark { font-size: .9em; }
+.side-logo .arc-name { grid-column: 2 / 4; font: 700 .58rem var(--font-mono); letter-spacing: .3em; color: var(--ink-soft); }
+.snav { gap: 4px; }
+.snav button { min-height: 0; gap: 12px; padding: 11px 12px; border-radius: 12px; font-size: .98rem; font-weight: 650; }
+.snav button:hover { transform: none; background: var(--surface-2); }
+.snav button.on { box-shadow: none; background: color-mix(in srgb, var(--hema) 12%, var(--surface)); color: var(--hema); font-weight: 750; }
+.snav button.on::after { display: none; }
+.snav button.on::before { display: block; background: linear-gradient(var(--hema), var(--sb-pink)); }
+
+/* lecture cards look like cards again (as in the frozen copy, v2.16): a firmer edge, a little lift off the page, and the
+   lavender ring round the card you are on in Focus mode (Omega had turned shadows off, which took the ring away too) */
+:root:not([class*="cards-"]) .chunk { border-radius: 16px; border-color: color-mix(in srgb, var(--line) 65%, var(--ink-soft)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 12px 26px -16px rgba(0, 0, 0, .55); }
+:root:not([class*="cards-"]) .chunk.done { border-color: var(--done); }
+body.focusing .chunk.current { box-shadow: 0 0 0 3px var(--hema), 0 20px 44px -22px rgba(0, 0, 0, .7); }
+
+/* Focus mode: the card ends above the bar, so its bottom edge and ring show when you scroll to the end;
+   the bar itself is a little slimmer (the buttons keep their full tap size) */
+.focusbar { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+body.focusing main.wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
