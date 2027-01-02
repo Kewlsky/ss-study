@@ -1,0 +1,398 @@
+/* The interactive senses labs (senselabs.js): vision, hearing, eye drugs. The diagrams sit in Omega's dark "scope" panel. */
+.ux-labtabs { align-items: center; flex-wrap: wrap; }
+.ux-labgroup { flex: none; padding: 0 4px 0 10px; font: 800 .62rem var(--font-body); letter-spacing: .16em; color: var(--ink-soft); }
+.ux-labgroup:first-child { padding-left: 2px; }
+.ux-labtab[aria-pressed=true] { box-shadow: 0 6px 16px -8px var(--hema); }
+.sl-svg { display: block; width: 100%; height: auto; border-radius: 12px; margin: 12px 0; background: #0d1422; }
+.ux-scope .sl-svg { background: none; }
+.sl-t { fill: #c7d3e6; font: 600 11px var(--font-body); }
+.sl-small { font-size: 9.5px; fill: #93a3bd; }
+.sl-warn { fill: #ff8a80; font-weight: 800; }
+.sl-badge rect { fill: #2a2050; stroke: #b9a5ff; }
+.sl-badge text { fill: #e6dcff; font: 800 12px var(--font-body); }
+.sl-ro div.ok strong { color: #79e1ce; }
+.sl-ro div.bad strong { color: #ff8a80; }
+.sl-ro div.mid strong { color: #ffcf4a; }
+.sl-verdict { margin: 12px 0 0; color: #d6def0; line-height: 1.55; font-size: .92rem; }
+.sl-verdict b { color: #fff; }
+.sl-presets, .sl-tests { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-field { display: grid; gap: 8px; margin: 18px 0; }
+.sl-flabel { font: 800 .64rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sl-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-seg button, .sl-drugs button, .sl-planc button { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 8px 13px; font: 650 .82rem var(--font-body); cursor: pointer; }
+.sl-seg button[aria-pressed=true], .sl-drugs button[aria-pressed=true] { background: var(--hema); color: var(--on-hema); border-color: var(--hema); }
+.sl-toggles { display: grid; gap: 8px; }
+.sl-tog { display: flex !important; align-items: center; gap: 9px; margin: 4px 0 !important; font-weight: 650; cursor: pointer; }
+.sl-tog input { width: 18px !important; height: 18px; margin: 0 !important; accent-color: var(--hema); }
+.sl-h { margin: 22px 0 10px; font-size: 1.15rem; letter-spacing: -.02em; }
+.sl-steps { list-style: none; counter-reset: sl; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sl-steps li { counter-increment: sl; position: relative; display: grid; gap: 3px; padding: 12px 14px 12px 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); transition: border-color .2s, background-color .2s; }
+.sl-steps li::before { content: counter(sl); position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-soft); font: 800 .78rem var(--font-display); }
+.sl-steps li b { color: var(--ink); }
+.sl-steps li.on { border-color: color-mix(in srgb, var(--eosin) 55%, var(--line)); background: color-mix(in srgb, var(--eosin) 7%, var(--surface)); }
+.sl-steps li.on::before { background: var(--eosin); color: #082a26; }
+.sl-steps li.warn { border-color: #c4565a; background: color-mix(in srgb, #ff5d5d 8%, var(--surface)); }
+.sl-steps li.warn::before { content: '!'; background: #ff6b6b; color: #2a0505; }
+@media (min-width: 900px) { .sl-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* vision */
+.sl-glass { fill: #a9e4ff33; stroke: #a9e4ff; stroke-width: 1.5; }
+.sl-sclera { fill: #e9edf4; }
+.sl-vitreous { fill: #172338; }
+.sl-retina { fill: none; stroke: #e2849f; stroke-width: 6; stroke-linecap: round; }
+.sl-fovea { fill: #ffd36e; }
+.sl-nerve { fill: #f1d6a8; }
+.sl-cornea { fill: #8fd8ff1f; stroke: #8fd8ff; stroke-width: 4; }
+.sl-ciliary { fill: #b58792; transition: fill .3s; }
+.sl-ciliary.on { fill: #ff6f8a; }
+.sl-zonule { stroke: #d6dbe6; stroke-width: 1.5; }
+.sl-zonule.slack { stroke-dasharray: 3 3; opacity: .6; }
+.sl-iris { fill: #6f8fb3; }
+.sl-lens { fill: #cfe9ff55; stroke: #cfe9ff; stroke-width: 2; }
+.sl-ray { fill: none; stroke: #ffe08a; stroke-width: 1.6; stroke-opacity: .9; }
+.sl-ray.ghost { stroke-dasharray: 3 4; stroke-opacity: .45; }
+.sl-blurline { stroke: #ffe08a; stroke-width: 7; stroke-opacity: .28; stroke-linecap: round; }
+.sl-focus { fill: #ff6f8a; stroke: #fff; stroke-width: 1.5; }
+
+/* hearing */
+.sl-speaker rect, .sl-speaker path { fill: #b9a5ff; }
+.sl-waves path { fill: none; stroke: #b9a5ff; stroke-width: 2.5; stroke-linecap: round; opacity: 0; animation: sl-ping var(--dur, 1s) linear infinite; }
+.sl-waves path:nth-child(2) { animation-delay: calc(var(--dur, 1s) / 3); }
+.sl-waves path:nth-child(3) { animation-delay: calc(var(--dur, 1s) * 2 / 3); }
+@keyframes sl-ping { 0% { opacity: 0; transform: translateX(-6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateX(10px); } }
+.sl-pinna { fill: none; stroke: #f1c9a5; stroke-width: 8; stroke-linecap: round; }
+.sl-canal { fill: #f1c9a533; stroke: #f1c9a5; }
+.sl-canal.blocked { fill: #9b7a3a; }
+.sl-middle { fill: #1c2a40; stroke: #33476a; }
+.sl-drum { fill: #f1c9a5; transform-box: fill-box; transform-origin: center; }
+.sl-drum.vib { animation: sl-vib var(--dur, .3s) ease-in-out infinite alternate; }
+@keyframes sl-vib { from { transform: translateX(calc(var(--amp, .5) * -2px)); } to { transform: translateX(calc(var(--amp, .5) * 2px)); } }
+.sl-oss { transform-box: fill-box; transform-origin: 30% 20%; }
+.sl-oss.vib2 { animation: sl-rock var(--dur, .3s) ease-in-out infinite alternate; }
+.sl-oss.stiff { animation: none; opacity: .55; }
+@keyframes sl-rock { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.sl-bone { fill: none; stroke: #f4eadb; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.sl-window { fill: #0d1422; stroke: #8fd8ff; stroke-width: 2; }
+.sl-cochlea { fill: #182841; stroke: #4c6a99; stroke-width: 2; }
+.sl-bm { fill: #e2849f; opacity: .85; }
+.sl-tw { fill: none; stroke: #ffe08a; stroke-width: 2.5; stroke-linejoin: round; }
+.sl-hc { fill: #3b4b66; }
+.sl-hc.lit { fill: #79e1ce; filter: drop-shadow(0 0 4px #79e1ce); }
+.sl-hc.dead { fill: #5a2a33; }
+.sl-cn { fill: none; stroke: #4b5d7d; stroke-width: 3; }
+.sl-cn.firing { stroke: #79e1ce; stroke-dasharray: 2 10; animation: sl-fire var(--dur, 1s) linear infinite; }
+@keyframes sl-fire { to { stroke-dashoffset: -24; } }
+.sl-forks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sl-fork { display: grid; gap: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.sl-fork small { font: 800 .64rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--hema); }
+.sl-fork b { font-family: var(--font-display); }
+.sl-fork span { color: var(--ink-soft); font-size: .84rem; }
+.sl-forks .sl-hook { grid-column: 1 / -1; }
+.sl-hook { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--hema) 10%, var(--surface)); color: var(--ink); font-size: .9rem; }
+.sl-hook::before { content: '💡 '; }
+.sl-trap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #ff5d5d 10%, var(--surface)); color: var(--ink); font-size: .9rem; }
+@media (max-width: 560px) { .sl-forks { grid-template-columns: 1fr; } }
+
+/* eye drugs */
+.sl-drugs { display: grid; gap: 10px; margin: 4px 0 14px; }
+.sl-dgroup { display: grid; gap: 6px; }
+.sl-dgroup > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-two { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr); gap: 10px; align-items: center; }
+@media (max-width: 560px) { .sl-two { grid-template-columns: 1fr; } .sl-front { max-width: 260px; margin-inline: auto; } }
+.sl-tests .btn { font-size: .82rem; }
+.sl-testmsg { min-height: 1.4em; margin: 10px 0 0; color: #ffe08a; font-weight: 650; font-size: .9rem; }
+.sl-corneax { fill: #8fd8ff1a; stroke: #8fd8ff; stroke-width: 6; }
+.sl-cb { fill: #8b5f6a; stroke: #b58792; transition: fill .3s; }
+.sl-cb.on { fill: #c25b74; }
+.sl-epi { fill: none; stroke: #79e1ce; stroke-width: 3; stroke-linecap: round; }
+.sl-irisx { stroke: #6f8fb3; stroke-width: 10; stroke-linecap: round; }
+.sl-sph { stroke: #b9a5ff; stroke-width: 10; stroke-linecap: round; }
+.sl-dil { stroke: #ffcf4a; stroke-width: 3; stroke-dasharray: 4 3; }
+.sl-trab { fill: #e6d7a8; }
+.sl-trab.shut { fill: #ff6b6b; }
+.sl-schlemm { fill: #6fa8ff; }
+.sl-flow { fill: none; stroke: #79e1ce; stroke-width: var(--w, 2); stroke-linecap: round; stroke-dasharray: 6 8; animation: sl-flow var(--dur, 2s) linear infinite; opacity: .9; }
+.sl-flow.trab { stroke: #6fa8ff; }
+.sl-flow.uveo { stroke: #ffcf4a; }
+@keyframes sl-flow { to { stroke-dashoffset: -28; } }
+.sl-cb.hit, .sl-epi.hit, .sl-sph.hit, .sl-dil.hit, .sl-flow.hit { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #ffcf4a); animation-name: sl-hit, sl-flow; animation-duration: 1.2s, var(--dur, 2s); animation-iteration-count: infinite; animation-timing-function: ease-in-out, linear; }
+.sl-cb.hit, .sl-epi.hit, .sl-sph.hit, .sl-dil.hit { animation: sl-hit 1.2s ease-in-out infinite; }
+@keyframes sl-hit { 50% { opacity: .55; } }
+.sl-card { display: grid; gap: 6px; margin-top: 16px; }
+.sl-card h3 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
+.sl-cls { color: var(--ink-soft); font-size: .86rem; margin: 0; }
+.sl-fit { margin: 4px 0; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: .86rem; }
+.sl-fit.ok { background: color-mix(in srgb, #3dff9e 14%, var(--surface)); color: color-mix(in srgb, #3dff9e 70%, var(--ink)); }
+.sl-fit.no { background: color-mix(in srgb, #ff5d5d 14%, var(--surface)); color: color-mix(in srgb, #ff6b6b 80%, var(--ink)); }
+.sl-fit.na { background: var(--surface-2); color: var(--ink-soft); }
+.sl-card dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.sl-card dt { font: 800 .64rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--hema); margin-top: 6px; }
+.sl-card dd { margin: 0; line-height: 1.5; font-size: .92rem; }
+.sl-table { overflow-x: auto; }
+.sl-table table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sl-table th, .sl-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sl-table th { font: 800 .64rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.sl-table tr.on td { background: color-mix(in srgb, var(--hema) 12%, var(--surface)); color: var(--ink); font-weight: 700; }
+.sl-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .sl-plan { grid-template-columns: 1fr; } }
+.sl-planc { padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.sl-planc.on { border-color: var(--hema); box-shadow: 0 0 0 1px var(--hema); }
+.sl-planc ol { margin: 10px 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--ink-soft); font-size: .88rem; }
+.sl-planc li.on button { background: var(--hema); color: var(--on-hema); border-color: var(--hema); }
+.sl-planc button { padding: 4px 10px; font-size: .8rem; }
+.sl-planc p { margin: 0; color: var(--ink-soft); font-size: .84rem; }
+@media (prefers-reduced-motion: reduce) { .sl-waves path, .sl-drum.vib, .sl-oss.vib2, .sl-cn.firing, .sl-flow, .sl-cb.hit, .sl-epi.hit, .sl-sph.hit, .sl-dil.hit { animation: none !important; } }
+/* narrow screens: the lab panels never get wider than the screen (Omega's one-column grid let its content stretch it) */
+@media (max-width: 800px) { .ux-labgrid { grid-template-columns: minmax(0, 1fr); } }
+.ux-labgrid > *, .sl-two > *, .sl-two { min-width: 0; }
+@media (max-width: 560px) { .sl-two { grid-template-columns: minmax(0, 1fr); } }
+.ux-labs > *, #ux-experiment { min-width: 0; }   /* the reflex table scrolls sideways instead of widening the page */
+.sl-ro strong { font-size: clamp(.95rem, 1.5vw, 1.12rem); line-height: 1.3; }
+/* the key to the arrows in the eye-drugs cross-section (faint, under the pictures) */
+.sl-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 2px 0 12px; font-size: .78rem; color: #93a3bd; }
+.sl-legend button { display: inline-flex; align-items: center; gap: 7px; padding: 3px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sl-legend svg { flex: none; width: 28px; height: 10px; margin: 0; background: none; border-radius: 0; } /* not Omega's gridded lab picture */
+.sl-legend svg path:first-child { fill: none; stroke: currentColor; stroke-width: 2; }
+.sl-legend svg path:last-child { fill: currentColor; }
+.sl-legend .aq svg { color: #79e1ce; }
+.sl-legend .tr svg { color: #6fa8ff; }
+.sl-legend .uv svg { color: #ffcf4a; }
+
+/* follow it, step by step: the key, the labels on the cross-section, the reflex rows and the test messages are links into a walk */
+.sl-legend button i, .sl-rlink small i { font-style: normal; color: #b9a5ff; margin-left: 2px; }
+.sl-legend button:hover, .sl-legend button:focus-visible { color: #dfe7f5; text-decoration: underline dotted; text-underline-offset: 3px; outline: none; }
+.sl-ro .sl-rlink { cursor: pointer; }
+.sl-ro .sl-rlink:hover, .sl-ro .sl-rlink:focus-visible { background: #22304a; outline: none; }
+.sl-follow, .sl-fitwhy { margin-left: 4px; padding: 0; border: 0; background: none; color: #b9a5ff; font: inherit; font-weight: 750; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.sl-fitwhy { color: inherit; }
+.sl-whatif { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 4px; padding: 10px 13px; border: 1px solid color-mix(in srgb, #e2554f 45%, transparent);
+  border-radius: 12px; background: color-mix(in srgb, #e2554f 9%, transparent); color: var(--ink); font: inherit; font-weight: 750; text-align: left; cursor: pointer; }
+.sl-whatif:hover { background: color-mix(in srgb, #e2554f 16%, transparent); }
+.sl-whatif b { font-size: 1.2rem; line-height: 1; }
+/* the cross-section brightens the route being walked */
+.sl-cross[data-route] .sl-flow { opacity: .16; }
+.sl-cross[data-route="aq"] .sl-flow:not(.trab):not(.uveo), .sl-cross[data-route="tr"] .sl-flow.trab, .sl-cross[data-route="uv"] .sl-flow.uveo { opacity: 1; }
+
+/* the walk */
+.sl-guide { margin: 2px 0 14px; padding: 12px; border: 1px solid #2a3852; border-radius: 16px; background: #111a2b; scroll-margin-top: 84px; animation: sl-gin .35s ease both; }
+.sl-guide[hidden] { display: none; }
+@keyframes sl-gin { from { opacity: 0; transform: translateY(6px); } }
+.sl-ghead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sl-gtitle { margin: 3px 0 0; font: 750 1.02rem/1.25 var(--font-display); color: #f4f3ff; }
+.sl-gx { flex: none; width: 34px; height: 34px; border: 1px solid #2a3852; border-radius: 10px; background: none; color: #a4b5ce; cursor: pointer; }
+.sl-gx:hover { color: #fff; border-color: #6f7fa0; }
+.ux-scope svg.sl-gmap { max-width: 520px; margin: 10px auto; border-radius: 12px; }
+.sl-gnum { display: block; font: 700 .68rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #8fa0bb; }
+.sl-gh { display: block; margin: 3px 0 3px; color: #f4f3ff; font-size: 1rem; }
+.sl-gp { margin: 0; color: #c7d3e6; font-size: .92rem; line-height: 1.5; }
+.sl-gnote { margin: 9px 0 0; padding: 8px 11px; border-radius: 10px; font-size: .86rem; line-height: 1.45; }
+.sl-gnote.info { background: #1b2740; color: #c7d3e6; }
+.sl-gnote.good { background: #12322e; color: #9ff0e1; }
+.sl-gnote.bad { background: #3a1d22; color: #ffb4ab; }
+.sl-gnote.drug { background: #251f3d; color: #d9d0ff; }
+.sl-gnav { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.sl-gbtn { width: auto; min-height: 40px; padding: 8px 14px; border: 1px solid #34425e; border-radius: 11px; background: #1a2438; color: #e7f2ff; font: inherit; font-weight: 750; cursor: pointer; }
+.sl-gprev { width: 44px; padding-inline: 0; font-size: 1.2rem; line-height: 1; }
+.sl-gprev:disabled { opacity: .35; cursor: default; }
+.sl-gnext { margin-left: auto; min-width: 128px; border-color: #b9a5ff; background: #b9a5ff; color: #171127; }
+.sl-gnext:hover { filter: brightness(1.08); }
+.sl-gdots { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-gdots button { width: 9px; height: 9px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #34425e; cursor: pointer; }
+.sl-gdots button.done { background: #6f7fa0; }
+.sl-gdots button[aria-current="step"] { background: #b9a5ff; transform: scale(1.35); }
+.sl-gmore { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sl-gmore:empty { display: none; }
+.sl-gfix, .sl-gmo { padding: 7px 12px; border: 1px solid #34425e; border-radius: 999px; background: #16203a; color: #dfe7f5; font: inherit; font-size: .82rem; font-weight: 750; cursor: pointer; }
+.sl-gfix { border-color: #2f6f63; color: #9ff0e1; }
+.sl-gfix small { font-weight: 600; opacity: .75; }
+.sl-gfix:hover, .sl-gmo:hover { border-color: #b9a5ff; }
+
+/* the maps: routes drawn in, a dot running along the front, labels that light up */
+.sl-gmap .g-base { fill: none; stroke: #8fa0bb; stroke-width: 1.4; stroke-linecap: round; opacity: .16; }
+.sl-gmap .g-seg { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.sl-gmap .s-aq { stroke: #79e1ce; } .sl-gmap .s-tr, .sl-gmap .s-in { stroke: #6fa8ff; } .sl-gmap .s-uv { stroke: #ffcf4a; }
+.sl-gmap .s-mid { stroke: #b9a5ff; } .sl-gmap .s-out { stroke: #ffb36b; } .sl-gmap .s-drug { stroke: #ff8ec3; }
+.sl-gmap .g-seg.pre { opacity: .5; }
+.sl-gmap .g-seg.ghost { stroke: #7d879b; opacity: .45; }
+.sl-gmap .g-dot { fill: #fff; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #b9a5ff); }
+.sl-gmap .g-dot.head { animation: g-pulse 1.3s ease-in-out infinite; }
+@keyframes g-pulse { 50% { opacity: .4; } }
+.sl-gmap text.g-lab { font: 600 10px var(--font-body); fill: #7f8ea8; transition: fill .3s, opacity .3s; }
+.sl-gmap text.g-lab.in { fill: #f7dfe3; }
+.sl-gmap text.g-lab.on { fill: #fff; font-weight: 800; }
+.sl-gmap .g-lead { fill: none; stroke: #7f8ea8; stroke-width: .8; opacity: .55; }
+.sl-gmap .g-lead.on { stroke: #fff; opacity: 1; }
+.sl-gmap [data-node].on:not(text):not(.g-lead) { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #b9a5ff); }
+
+/* the drainage angle */
+.sl-gmap .am-sclera { fill: #e8e3da; }
+.sl-gmap .am-cornea { fill: none; stroke: #5ec8f2; stroke-width: 9; stroke-linecap: round; }
+.sl-gmap .am-vein { fill: none; stroke: #b8475f; stroke-width: 5; stroke-linecap: round; }
+.sl-gmap .am-coll { fill: none; stroke: #4f7fd0; stroke-width: 2.4; }
+.sl-gmap .am-schlemm { fill: #24467f; stroke: #6fa8ff; stroke-width: 1.4; }
+.sl-gmap .am-trab path:first-child { fill: #e9d7a8; transition: fill .6s; }
+.sl-gmap .am-trab path + path { fill: none; stroke: #8f7a4c; stroke-width: 1; }
+.sl-gmap.fx-clog .am-trab path:first-child { fill: #7d6a3f; }
+.sl-gmap .am-cb { fill: #a65a66; }
+.sl-gmap .am-epi { fill: none; stroke: #79e1ce; stroke-width: 2.4; stroke-linecap: round; }
+.sl-gmap .am-choroid { fill: #5a3442; }
+.sl-gmap .am-cbv circle { fill: #c2526b; }
+.sl-gmap .am-lens { fill: #a9c6e8; fill-opacity: .26; stroke: #cfe3ff; stroke-opacity: .55; }
+.sl-gmap .am-zon { fill: none; stroke: #fff; stroke-opacity: .16; stroke-width: 1; }
+.sl-gmap .am-iris { fill: none; stroke-linecap: round; transition: d .8s ease, stroke-width .8s ease, stroke .8s ease; }
+.sl-gmap .am-x { opacity: 0; transition: opacity .3s; }
+.sl-gmap .am-x circle { fill: #3a1d22; stroke: #ff8a80; stroke-width: 1.5; }
+.sl-gmap .am-x path { stroke: #ff8a80; stroke-width: 2; stroke-linecap: round; }
+.sl-gmap.fx-x .am-x[data-x="trab"], .sl-gmap.fx-pblock .am-x[data-x="pupil"] { opacity: 1; }
+.sl-gmap.fx-block .g-seg.s-tr { opacity: .1; }
+.sl-gmap.fx-block .g-seg.s-aq { animation: g-pulse 1s ease-in-out infinite; }
+.sl-gmap.fx-narrow .g-seg.s-tr { opacity: .3; stroke-width: 1.6; }
+.sl-gmap.fx-pblock .g-seg[data-sg="aq3"], .sl-gmap.fx-pblock .g-seg[data-sg="aq4"] { opacity: .1; animation: none; }
+.sl-gmap .am-iop { opacity: 0; transition: opacity .3s; }
+.sl-gmap .am-iop.on { opacity: 1; }
+.sl-gmap .am-iop rect { fill: #16213a; stroke: #2a3852; }
+.sl-gmap text.am-iopk { font: 700 8px var(--font-mono); letter-spacing: .1em; fill: #8fa0bb; }
+.sl-gmap text.am-iopv { font: 800 12px var(--font-body); fill: #79e1ce; }
+.sl-gmap text.am-iopv.mid { fill: #ffcf4a; }
+.sl-gmap text.am-iopv.bad { fill: #ff8a80; }
+
+/* the brain from below, with the eyes in front */
+.sl-gmap .bm-brain { fill: #141d30; stroke: #2a3852; stroke-width: 1.2; }
+.sl-gmap .bm-anat { fill: none; stroke: #3a4763; stroke-width: 1.6; stroke-linecap: round; }
+.sl-gmap .bm-region { fill: #1d2840; stroke: #34425e; }
+.sl-gmap text.bm-rl { font: 600 8.5px var(--font-body); fill: #5f6f8c; text-anchor: middle; }
+.sl-gmap .bm-n { fill: #26304a; stroke: #7f8ea8; stroke-width: 1.2; transition: fill .3s; }
+.sl-gmap .bm-n.on, .sl-gmap .bm-n.seen { fill: #b9a5ff; stroke: #fff; }
+.sl-gmap .bm-ctx { fill: none; stroke: #4a5876; stroke-width: 5; stroke-linecap: round; }
+.sl-gmap .bm-ctx2 { fill: #4a5876; }
+.sl-gmap .bm-ctx.on, .sl-gmap .bm-ctx.seen { stroke: #b9a5ff; }
+.sl-gmap .bm-ctx2.on, .sl-gmap .bm-ctx2.seen { fill: #b9a5ff; }
+.sl-gmap.g-brain text.g-lab { opacity: 0; }
+.sl-gmap.g-brain text.g-lab.seen { opacity: .6; }
+.sl-gmap.g-brain text.g-lab.on { opacity: 1; }
+.sl-gmap .bm-white { fill: #f4efe8; }
+.sl-gmap .bm-iris circle:first-child { fill: #6f8fb3; }
+.sl-gmap .bm-iris { transition: transform .7s ease; }
+.sl-gmap .bm-pupil { fill: #06070b; transform-box: fill-box; transform-origin: center; transform: scale(var(--pup, 1)); transition: transform .6s ease; }
+.sl-gmap.fx-constrict .bm-pupil { transform: scale(calc(var(--pup, 1) * .45)); }
+.sl-gmap.fx-converge [data-node="eyeL"] .bm-iris { transform: translateX(7px); }
+.sl-gmap.fx-converge [data-node="eyeR"] .bm-iris { transform: translateX(-7px); }
+.sl-gmap .bm-lid { fill: #c99a83; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.sl-gmap.fx-blink .bm-lid { animation: bm-blink .5s ease-in-out 2; }
+@keyframes bm-blink { 45%, 55% { transform: scaleY(1); } }
+.sl-gmap .bm-ray, .sl-gmap .bm-touch, .sl-gmap .bm-near { opacity: 0; transition: opacity .3s; }
+.sl-gmap .bm-ray.on, .sl-gmap .bm-touch.on, .sl-gmap .bm-near.on { opacity: 1; }
+.sl-gmap .bm-ray.seen, .sl-gmap .bm-touch.seen, .sl-gmap .bm-near.seen { opacity: .35; }
+.sl-gmap .bm-ray { fill: none; stroke: #ffe08a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 5; }
+.sl-gmap .bm-touch { fill: none; stroke: #f4efe8; stroke-width: 2.4; stroke-linecap: round; }
+.sl-gmap .bm-near rect { fill: #f4efe8; } .sl-gmap .bm-near path { stroke: #8fa0bb; stroke-width: 1; }
+.sl-gmap .bm-key text { font: 600 8.5px var(--font-body); fill: #8fa0bb; }
+.sl-gmap .bm-key .k-in { fill: #6fa8ff; } .sl-gmap .bm-key .k-mid { fill: #b9a5ff; } .sl-gmap .bm-key .k-out { fill: #ffb36b; }
+
+/* the body: where a timolol drop goes */
+.sl-gmap .by-head, .sl-gmap .by-body { fill: none; stroke: #34425e; stroke-width: 1.5; }
+.sl-gmap .by-drop { fill: #79e1ce; opacity: .4; }
+.sl-gmap .by-drop.on, .sl-gmap .by-drop.seen { opacity: 1; }
+.sl-gmap .by-eye ellipse { fill: #f4efe8; } .sl-gmap .by-eye .i { fill: #6f8fb3; }
+.sl-gmap .by-duct { fill: none; stroke: #34425e; stroke-width: 3; stroke-linecap: round; }
+.sl-gmap .by-nose { fill: #c99a83; opacity: .7; }
+.sl-gmap .by-lung { fill: #3a2a3e; stroke: #7a5872; }
+.sl-gmap .by-bronch { fill: none; stroke: #e9a2a2; stroke-width: 5; stroke-linecap: round; transition: stroke-width .9s, stroke .9s; }
+.sl-gmap.fx-bronch .by-bronch { stroke-width: 2; stroke: #ff6b6b; }
+.sl-gmap .by-heart { fill: #e0566f; transform-box: fill-box; transform-origin: center; animation: by-beat .8s ease-in-out infinite; }
+.sl-gmap.fx-brady .by-heart { animation-duration: 1.8s; fill: #a3475a; }
+@keyframes by-beat { 15% { transform: scale(1.1); } 30% { transform: scale(1); } }
+.sl-gmap .by-liver { fill: #6b3f2e; opacity: .55; }
+.sl-gmap .by-skip { fill: none; stroke: #ff8a80; stroke-width: 2.5; opacity: 0; transition: opacity .3s; }
+.sl-gmap .by-skip.on, .sl-gmap .by-skip.seen { opacity: 1; }
+.sl-gmap text.by-hr { font: 800 10px var(--font-body); fill: #ffb4ab; transition: opacity .4s; }
+.sl-gmap text.by-hr.slow, .sl-gmap.fx-brady text.by-hr.norm { opacity: 0; }
+.sl-gmap.fx-brady text.by-hr.slow { opacity: 1; }
+.sl-gmap text.by-wz { font: 800 10px var(--font-body); fill: #ff8a80; opacity: 0; transition: opacity .4s; }
+.sl-gmap.fx-bronch text.by-wz { opacity: 1; }
+
+.ux-motion-quiet .sl-guide, .ux-motion-quiet .sl-gmap .g-dot.head, .ux-motion-quiet .sl-gmap .by-heart, .ux-motion-quiet .sl-gmap.fx-block .g-seg.s-aq, .ux-motion-quiet .sl-gmap.fx-blink .bm-lid { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sl-guide, .sl-gmap .g-dot.head, .sl-gmap .by-heart, .sl-gmap.fx-block .g-seg.s-aq, .sl-gmap.fx-blink .bm-lid { animation: none !important; } .sl-gmap .am-iris { transition: none; } }
+
+/* the physiology walks: buttons under the vision and hearing models */
+.sl-walks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 12px 0 4px; }
+.sl-walk { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #34425e; border-radius: 12px; background: #16203a; color: #e7f2ff; font: inherit; text-align: left; cursor: pointer; }
+.sl-walk b { font-size: .9rem; color: #f4f3ff; }
+.sl-walk small { font-size: .76rem; color: #93a3bd; line-height: 1.35; }
+.sl-walk:hover, .sl-walk:focus-visible { border-color: #b9a5ff; outline: none; }
+.sl-svg .sl-tl { cursor: pointer; }
+.sl-svg .sl-tlc { fill: #b9a5ff; }
+.sl-svg .sl-tl:hover, .sl-svg .sl-tl:focus-visible { fill: #fff; text-decoration: underline; outline: none; }
+.sl-gmap .s-light { stroke: #ffe08a; } .sl-gmap .s-sig { stroke: #79e1ce; } .sl-gmap .s-snd { stroke: #ffcf4a; } .sl-gmap .s-flu { stroke: #79e1ce; }
+.sl-gmap .s-bm { stroke: #ff9f7a; } .sl-gmap .s-k { stroke: #b9a5ff; } .sl-gmap .s-nerve { stroke: #6fa8ff; }
+
+/* the retina and the inside of a rod */
+.sl-gmap .rt-axon { fill: none; stroke: #4a5876; stroke-width: 2; }
+.sl-gmap .rt-wire { fill: none; stroke: #3a4763; stroke-width: 1.6; }
+.sl-gmap .rt-cell { fill: #2a3550; stroke: #7f8ea8; stroke-width: 1.2; }
+.sl-gmap .rt-term { fill: #7f8ea8; }
+.sl-gmap .rt-inner { fill: #3a4763; }
+.sl-gmap .rt-outer { fill: #6f8fb3; }
+.sl-gmap .rt-outer.cone { fill: #c7a04a; }
+.sl-gmap .rt-disk { stroke: #0d1422; stroke-width: 1; }
+.sl-gmap .rt-pe { fill: #3b2518; } .sl-gmap .rt-ch { fill: #5a2c34; }
+.sl-gmap .rt-inset { fill: #111a2b; stroke: #2a3852; }
+.sl-gmap text.rt-title { font: 700 8px var(--font-mono); letter-spacing: .12em; fill: #8fa0bb; text-anchor: middle; }
+.sl-gmap .rt-node { fill: #1d2740; stroke: #6f7fa0; stroke-width: 1.4; transition: stroke .4s, fill .4s; }
+.sl-gmap .rt-node.on, .sl-gmap .rt-node.seen { stroke: #b9a5ff; fill: #2a2350; }
+.sl-gmap text.rt-sym { font: 800 7.5px var(--font-body); fill: #e7f2ff; text-anchor: middle; }
+.sl-gmap text.rt-sub { font: 600 8.5px var(--font-body); fill: #8fa0bb; transition: opacity .4s; }
+.sl-gmap text.rt-lit { opacity: 0; }
+.sl-gmap.fx-naclosed .rt-node[data-node="na"] { stroke: #ff8a80; }
+.sl-gmap.fx-naclosed text.rt-na.rt-dark, .sl-gmap.fx-hyper text.rt-mv.rt-dark, .sl-gmap.fx-lessglu text.rt-glu.rt-dark { opacity: 0; }
+.sl-gmap.fx-naclosed text.rt-na.rt-lit, .sl-gmap.fx-hyper text.rt-mv.rt-lit, .sl-gmap.fx-lessglu text.rt-glu.rt-lit { opacity: 1; fill: #ffb4ab; }
+
+/* the ear, the cochlea unrolled and the organ of Corti */
+.sl-gmap .ea-pinna { fill: none; stroke: #c99a83; stroke-width: 5; stroke-linecap: round; }
+.sl-gmap .ea-canal { fill: #1d2840; stroke: #34425e; }
+.sl-gmap .ea-mid { fill: #141d30; stroke: #2a3852; }
+.sl-gmap .ea-drum { fill: #e8e3da; transform-box: fill-box; transform-origin: center; }
+.sl-gmap .ea-oss path { fill: none; stroke: #e8e3da; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sl-gmap .ea-oss { transform-box: fill-box; transform-origin: 30% 30%; }
+.sl-gmap .ea-win { fill: #0d1422; stroke: #79e1ce; stroke-width: 1.5; }
+.sl-gmap .ea-coch { fill: #13283d; stroke: #34425e; }
+.sl-gmap .ea-media { fill: #2a2350; }
+.sl-gmap .ea-reis { fill: none; stroke: #8fa0bb; stroke-width: 1; }
+.sl-gmap .ea-bm { fill: none; stroke: #ff9f7a; stroke-width: 3; }
+.sl-gmap .ea-peak { fill: none; stroke: #ff9f7a; stroke-width: 3; opacity: 0; transition: opacity .4s; }
+.sl-gmap .ea-zoom { fill: none; stroke: #8fa0bb; stroke-width: .8; stroke-dasharray: 3 4; opacity: .35; }
+.sl-gmap .ea-inset { fill: #111a2b; stroke: #2a3852; }
+.sl-gmap .ea-endo { fill: #1f1b38; }
+.sl-gmap .ea-tm { fill: #7f8ea8; stroke: #7f8ea8; stroke-width: 2; opacity: .75; }
+.sl-gmap .ea-hc { fill: #24504a; stroke: #79e1ce; stroke-width: 1.2; transition: fill .4s; }
+.sl-gmap .ea-nuc { fill: #79e1ce; opacity: .5; }
+.sl-gmap .ea-cilia path { fill: none; stroke: #e7f2ff; stroke-width: 2; stroke-linecap: round; }
+.sl-gmap .ea-cilia { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .5s ease; }
+.sl-gmap .ea-ohc rect { fill: #1f3a37; stroke: #4f8f83; } .sl-gmap .ea-ohc path { stroke: #8fa0bb; stroke-width: 1.4; }
+.sl-gmap .ea-bm2 { fill: none; stroke: #ff9f7a; stroke-width: 4; stroke-linecap: round; transition: transform .5s ease; }
+.sl-gmap .ea-k circle { fill: #b9a5ff; } .sl-gmap .ea-ca circle { fill: #ffcf4a; }
+.sl-gmap .ea-k text, .sl-gmap .ea-ca text { font: 800 6.5px var(--font-body); fill: #171127; text-anchor: middle; }
+.sl-gmap .ea-k, .sl-gmap .ea-ca, .sl-gmap .ea-glu { opacity: .3; transition: opacity .4s; }
+.sl-gmap .ea-glu circle { fill: #79e1ce; }
+.sl-gmap .ea-nerve { fill: none; stroke: #6fa8ff; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+.sl-gmap.fx-drum .ea-drum { animation: ea-vib .16s ease-in-out infinite alternate; }
+.sl-gmap.fx-oss .ea-oss { animation: sl-rock .2s ease-in-out infinite alternate; }
+.sl-gmap.fx-flu .ea-media { animation: ea-bob .45s ease-in-out infinite alternate; }
+.sl-gmap.fx-wave .ea-peak { opacity: 1; animation: ea-bob .35s ease-in-out infinite alternate; }
+.sl-gmap.fx-bend .ea-cilia { transform: skewX(-22deg); }
+.sl-gmap.fx-bend .ea-bm2 { transform: translateY(-3px); }
+.sl-gmap.fx-kin .ea-k, .sl-gmap.fx-glu .ea-ca, .sl-gmap.fx-glu .ea-glu { opacity: 1; }
+.sl-gmap.fx-kin .ea-hc { fill: #2f7f70; }
+.sl-gmap.fx-glu .ea-glu { animation: ea-drop .9s ease-in infinite; }
+.sl-gmap.fx-fire .ea-nerve { opacity: 1; stroke-dasharray: 6 8; animation: sl-flow .6s linear infinite; }
+@keyframes ea-vib { to { transform: scaleX(2.2); } }
+@keyframes ea-bob { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@keyframes ea-drop { to { transform: translate(4px, 5px); opacity: .2; } }
+
+/* the auditory pathway */
+.sl-gmap .au-ctx { fill: #2a2350; stroke: #6f5fb0; stroke-width: 1.2; transition: fill .4s; }
+.sl-gmap .au-ctx.on, .sl-gmap .au-ctx.seen { fill: #4a3d8a; stroke: #b9a5ff; }
+.sl-gmap .au-ear path { fill: none; stroke: #e8e3da; stroke-width: 2.4; stroke-linecap: round; }
+
+.ux-motion-quiet .sl-gmap.fx-drum .ea-drum, .ux-motion-quiet .sl-gmap.fx-oss .ea-oss, .ux-motion-quiet .sl-gmap.fx-flu .ea-media, .ux-motion-quiet .sl-gmap.fx-wave .ea-peak, .ux-motion-quiet .sl-gmap.fx-glu .ea-glu, .ux-motion-quiet .sl-gmap.fx-fire .ea-nerve { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sl-gmap.fx-drum .ea-drum, .sl-gmap.fx-oss .ea-oss, .sl-gmap.fx-flu .ea-media, .sl-gmap.fx-wave .ea-peak, .sl-gmap.fx-glu .ea-glu, .sl-gmap.fx-fire .ea-nerve { animation: none !important; } }
